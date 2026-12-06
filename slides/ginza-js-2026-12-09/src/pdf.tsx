@@ -12,7 +12,19 @@ const out = "dist/ginza-js-2026-12-09.pdf";
 // スライドが素の HTML になる（プレビューと改行位置が食い違う）。
 const css = await readFile("dist/panda.css", "utf-8");
 
-const pdf = await renderDeck({ deck, slides, css: [css] });
+// takumi は画像を fetch しないので、`/koralle.png` のバイト列を渡す。
+// `src` はスライド側の img と同じ（Vite の root は preview/）。
+const pdf = await renderDeck({
+  deck,
+  slides,
+  css: [css],
+  images: [
+    {
+      src: "/koralle.png",
+      data: async () => await readFile("preview/koralle.png"),
+    },
+  ],
+});
 
 await mkdir(path.dirname(out), { recursive: true });
 

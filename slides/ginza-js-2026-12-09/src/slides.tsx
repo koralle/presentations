@@ -19,6 +19,53 @@ const styles = {
   }),
   body: css({ fontSize: "28px", margin: "0" }),
   title: css({ fontSize: "64px", margin: "0" }),
+
+  // 自己紹介。アバターと箇条書きを左右に置く。
+  intro: css({
+    alignItems: "center",
+    display: "grid",
+    gap: "56px",
+    gridTemplateColumns: "280px 1fr",
+    height: "100%",
+  }),
+  profile: css({
+    alignItems: "center",
+    display: "flex",
+    flexDirection: "column",
+    gap: "20px",
+  }),
+  // 枠線は `SLIDE_THEME.codeBorder` と同じ値。
+  avatar: css({
+    border: "1px solid #e3e5ea",
+    borderRadius: "50%",
+    height: "220px",
+    width: "220px",
+  }),
+  name: css({ fontSize: "32px", fontWeight: "700", margin: "0" }),
+  bullets: css({
+    display: "flex",
+    flexDirection: "column",
+    fontSize: "24px",
+    gap: "18px",
+    listStyle: "none",
+    margin: "0",
+    padding: "0",
+  }),
+  bullet: css({
+    alignItems: "flex-start",
+    display: "flex",
+    gap: "0.55em",
+    lineHeight: "1.55",
+  }),
+  // `::marker` の縦位置がブラウザと takumi で揃わないので自前で描く。
+  dot: css({
+    background: "#111111",
+    borderRadius: "50%",
+    flexShrink: "0",
+    height: "0.35em",
+    marginTop: "0.58em",
+    width: "0.35em",
+  }),
 };
 
 export const slides = [
@@ -26,6 +73,70 @@ export const slides = [
     <h1 className={styles.title}>Ginza.js 2026-12-09</h1>
     <p className={styles.lead}>タイトル未定</p>
     <p className={styles.date}>2026-12-09</p>
+  </Slide>,
+
+  <Slide key="self-introduction">
+    <ContentLayout heading={<>自己紹介</>}>
+      <div className={styles.intro}>
+        <div className={styles.profile}>
+          <img
+            src="/koralle.png"
+            alt="koralle のプロフィール画像"
+            className={styles.avatar}
+          />
+          <h3 className={styles.name}>koralle</h3>
+        </div>
+
+        <ul className={styles.bullets}>
+          <li className={styles.bullet}>
+            <span aria-hidden className={styles.dot} />
+            <span>
+              X:{" "}
+              <a href="https://x.com/koralle_tech" target="_blank">
+                koralle_tech
+              </a>
+            </span>
+          </li>
+          <li className={styles.bullet}>
+            <span aria-hidden className={styles.dot} />
+            <span>
+              GitHub:{" "}
+              <a href="https://github.com/koralle" target="_blank">
+                koralle
+              </a>
+            </span>
+          </li>
+          <li className={styles.bullet}>
+            <span aria-hidden className={styles.dot} />
+            <span>フロントエンドエンジニア</span>
+          </li>
+          <li className={styles.bullet}>
+            <span aria-hidden className={styles.dot} />
+            <span>
+              ここ2年半くらいは Frontend Enabling っぽいことをやってる（多分）
+            </span>
+          </li>
+          <li className={styles.bullet}>
+            <span aria-hidden className={styles.dot} />
+            <span>
+              <a href="https://yamada-ui.com" target="_blank">
+                Yamada UI
+              </a>{" "}
+              のメンテナ
+            </span>
+          </li>
+          <li className={styles.bullet}>
+            <span aria-hidden className={styles.dot} />
+            <span>
+              最近よく使うハーネスは{" "}
+              <a href="https://pi.dev/" target="_blank">
+                Pi Coding Agent
+              </a>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </ContentLayout>
   </Slide>,
 
   <Slide key="pipeline">
