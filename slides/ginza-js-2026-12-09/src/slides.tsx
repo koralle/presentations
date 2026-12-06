@@ -66,6 +66,15 @@ const styles = {
     marginTop: "0.58em",
     width: "0.35em",
   }),
+
+  // 原寸 1110x1187 の図。余白を詰めたページ(720 - 24*2)から見出し行を引いた
+  // 高さに収める。原寸のままだと縦にはみ出すので高さで抑え、幅は比率に任せる。
+  diagram: css({
+    display: "block",
+    height: "610px",
+    margin: "0 auto",
+    width: "auto",
+  }),
 };
 
 export const slides = [
@@ -258,9 +267,15 @@ export const slides = [
     </ContentLayout>
   </Slide>,
 
-  <Slide>
+  <Slide key="what_is_environment-api_1" padding={24}>
     <ContentLayout heading={<>ModuleRunner API</>}>
-
+      <div>
+        <img
+          src="https://ja.vite.dev/assets/vite-environments.DZyy20w5.svg"
+          alt="Vite の Environment API の関係図"
+          className={styles.diagram}
+        />
+      </div>
     </ContentLayout>
   </Slide>,
 
