@@ -1,0 +1,28 @@
+{
+  "name": "ginza-js-2026-12-09",
+  "version": "0.0.0",
+  "private": true,
+  "description": "",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "pdf": "tsx src/pdf.tsx",
+    "preview": "vite",
+    "typecheck": "tsrs"
+  },
+  "devDependencies": {
+    "@koralle/deck": "workspace:*",
+    "@koralle/forge": "workspace:*",
+    "@koralle/preview": "workspace:*",
+    "@types/node": "catalog:typescript",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "tsrs": "catalog:typescript",
+    "tsx": "catalog:tooling",
+    "vite": "catalog:tooling"
+  }
+}
