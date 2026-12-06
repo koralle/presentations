@@ -1,4 +1,10 @@
-import { CenterLayout, Code, ContentLayout, Slide, } from "@koralle/deck";
+import {
+  CenterLayout,
+  Code,
+  ContentLayout,
+  ImageRightLayout,
+  Slide,
+} from "@koralle/deck";
 
 import { css } from "../styled-system/css";
 
@@ -8,7 +14,7 @@ import { css } from "../styled-system/css";
 // 出力を `pdf.tsx` が `renderDeck` に渡している）。
 // 色は `SLIDE_THEME.muted`（#5f6470）と同じ値。
 const styles = {
-  date: css({ color: "#5f6470", fontSize: "20px", margin: "0" }),
+  muted: css({ color: "#5f6470", fontSize: "20px", margin: "0" }),
   heading: css({ fontSize: "44px", margin: "0" }),
   lead: css({ color: "#5f6470", fontSize: "28px", margin: "0" }),
   list: css({
@@ -66,22 +72,13 @@ const styles = {
     marginTop: "0.58em",
     width: "0.35em",
   }),
-
-  // 原寸 1110x1187 の図。余白を詰めたページ(720 - 24*2)から見出し行を引いた
-  // 高さに収める。原寸のままだと縦にはみ出すので高さで抑え、幅は比率に任せる。
-  diagram: css({
-    display: "block",
-    height: "610px",
-    margin: "0 auto",
-    width: "auto",
-  }),
 };
 
 export const slides = [
   <Slide key="cover" align="start">
     <h1 className={styles.title}>Ginza.js 2026-12-09</h1>
     <p className={styles.lead}>タイトル未定</p>
-    <p className={styles.date}>2026-12-09</p>
+    <p className={styles.muted}>2026-12-09</p>
   </Slide>,
 
   <Slide key="self-introduction">
@@ -267,16 +264,24 @@ export const slides = [
     </ContentLayout>
   </Slide>,
 
-  <Slide key="what_is_environment-api_1" padding={24}>
-    <ContentLayout heading={<>ModuleRunner API</>}>
-      <div>
-        <img
-          src="https://ja.vite.dev/assets/vite-environments.DZyy20w5.svg"
-          alt="Vite の Environment API の関係図"
-          className={styles.diagram}
-        />
-      </div>
-    </ContentLayout>
+  // 図は https://ja.vite.dev/guide/api-environment の SVG を PNG にしたもの。
+  // takumi は SVG 内の <text> を描かない(実測: 図のラベルが消える)ので PNG を使う。
+  <Slide key="what_is_environment-api_1" padding={0}>
+    <ImageRightLayout
+      heading={<>ModuleRunner API</>}
+      src="/vite-environments.png"
+      alt="Vite の Environment API の関係図"
+    >
+      <p className={styles.muted}>
+        出典:{" "}
+        <a
+          href="https://ja.vite.dev/guide/api-environment"
+          target="_blank"
+        >
+          Vite 公式ドキュメント「Environment API」
+        </a>
+      </p>
+    </ImageRightLayout>
   </Slide>,
 
   <Slide>

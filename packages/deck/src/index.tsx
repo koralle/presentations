@@ -35,10 +35,16 @@ export { Slide } from "./components/slide";
 
 export type { SlideProps } from "./components/slide";
 
-export { CenterLayout, ContentLayout, TitleLayout } from "./components/layout";
+export {
+  CenterLayout,
+  ContentLayout,
+  ImageRightLayout,
+  TitleLayout,
+} from "./components/layout";
 
 export type {
   CenterLayoutProps,
   ContentLayoutProps,
+  ImageRightLayoutProps,
   TitleLayoutProps,
 } from "./components/layout";
