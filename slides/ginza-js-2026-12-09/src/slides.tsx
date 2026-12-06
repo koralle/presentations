@@ -1,4 +1,4 @@
-import { Slide } from "@koralle/deck";
+import { CenterLayout, Code, ContentLayout, Slide, } from "@koralle/deck";
 
 import { css } from "../styled-system/css";
 
@@ -29,19 +29,157 @@ export const slides = [
   </Slide>,
 
   <Slide key="pipeline">
-    <h2 className={styles.heading}>仕組み</h2>
-    <ul className={styles.list}>
-      <li>スライドは JSX(`Slide`)で書く</li>
-      <li>takumi-pdf がレイアウトして PDF を作る</li>
-      <li>ヘッドレスブラウザを起動しない</li>
-      <li>文字は選択できる(ベクタ + サブセット埋め込み)</li>
-    </ul>
+    <CenterLayout>Slidev って便利ですよね。</CenterLayout>
   </Slide>,
 
-  <Slide key="next">
-    <h2 className={styles.heading}>ここから</h2>
-    <p className={styles.body}>
-      pnpm --filter ginza-js-2026-12-09 pdf で dist/ に PDF が出る
-    </p>
+  <Slide key="pipeline">
+    <CenterLayout>でも自分は React (JSX) でスライドを作りたい</CenterLayout>
+  </Slide>,
+
+  <Slide key="pipeline">
+    <CenterLayout>
+      <a href="https://takumi.kane.tw/docs/pdf" target="_blank">
+        takumi-pdf
+      </a>{" "}
+      を使えば、JSXからPDFが生成できる
+    </CenterLayout>
+  </Slide>,
+  <Slide key="what-is-takumi-pdf">
+    <ContentLayout heading={<>takumi-pdf</>}>
+      <p></p>
+
+      <Code title="invoice.tsx" lang="tsx">
+        {`
+          import { render } from "takumi-pdf";
+          import { writeFile } from "node:fs/promises";
+
+          const pdf = await render(
+            <main>
+              <h1>Invoice 1042</h1>
+              <p>Total: $1,290</p>
+            </main>,
+          );
+
+          await writeFile("invoice.pdf", pdf);
+        `}
+      </Code>
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      あとは <code>tsx invoice.tsx</code> を実行するだけでJSXからPDFが作れる
+    </CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      でも自分のケースでは tsx だと一つ課題があった
+    </CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      あることに気付く
+    </CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      tsxがJSXをNode.js上で実行できる形に変換できるなら、<br />
+      Viteでも同じことができるのでは？
+    </CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      でもただViteで変換するだけでは足りない。
+    </CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>何が足りないのか？</>}>
+      <section>
+        <h3>
+          tsxの場合
+        </h3>
+        <ul>
+          <li>
+            JSXをNode.jsが解釈できる形に変換した上でそのまま実行できる。
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>
+          Viteの場合
+        </h3>
+        <ul>
+          <li>
+            そのままだと「変換する」だけで終わり。
+          </li>
+          <li>
+            変換したJSXをPDFにする処理をNode.js上で実行できる形にできても、実際に実行はできない。
+          </li>
+          <li>
+            平たく言えば「コンパイルしたプログラムを実際に実行するステップ」が足りない。
+          </li>
+        </ul>
+      </section>
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      この課題をクリアできるViteの機能があります
+    </CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      ModuleRunner API (Environment APIの一種)
+    </CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>Environment APIってなんだっけ</>}>
+
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>ModuleRunner API</>}>
+
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>最終的なスライド生成プロセス</>}>
+
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>コード例</>}>
+
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>コード例</>}>
+
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>副産物</>}>
+
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      ありがとうございました
+    </CenterLayout>
   </Slide>,
 ];
