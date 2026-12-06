@@ -290,6 +290,12 @@ export const slides = [
 
         <ul style={{ ...BULLET_LIST, fontSize: 24, gap: "18px" }}>
           <BulletItem>
+            X:{" "}
+            <a href="https://x.com/koralle_tech" target="_blank">
+              koralle_tech
+            </a>
+          </BulletItem>
+          <BulletItem>
             GitHub:{" "}
             <a href="https://github.com/koralle" target="_blank">
               koralle
@@ -297,21 +303,7 @@ export const slides = [
           </BulletItem>
           <BulletItem>フロントエンドエンジニア</BulletItem>
           <BulletItem>
-            ここ2年半くらいは{" "}
-            <a
-              href="https://tech.layerx.co.jp/entry/bakuraku-monorepo-and-frontend-enabling"
-              target="_blank"
-            >
-              Frontend Enabling
-            </a>{" "}
-            っぽいことをやってる（多分）
-          </BulletItem>
-          <BulletItem>
-            競馬民（最近好きな馬は{" "}
-            <a href="https://db.netkeiba.com/horse/2023100724/" target="_blank">
-              サノノグレーター
-            </a>
-            ）
+            ここ2年半くらいは Frontend Enabling っぽいことをやってる（多分）
           </BulletItem>
           <BulletItem>
             <a href="https://yamada-ui.com" target="_blank">
