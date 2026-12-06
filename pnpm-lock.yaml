@@ -409,6 +409,15 @@ importers:
       '@koralle/preview':
         specifier: workspace:*
         version: link:../../packages/preview
+      '@pandacss/dev':
+        specifier: catalog:css
+        version: 2.5.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(postcss@8.5.33)
+      '@pandacss/preset-base':
+        specifier: catalog:css
+        version: 2.5.0
+      '@pandacss/preset-panda':
+        specifier: catalog:css
+        version: 2.5.0
       '@types/node':
         specifier: catalog:typescript
         version: 26.6.6
@@ -427,9 +436,6 @@ importers:
       tsrs:
         specifier: catalog:typescript
         version: 0.25.0-ts7.1.0-beta
-      tsx:
-        specifier: catalog:tooling
-        version: 4.23.15
       vite:
         specifier: catalog:tooling
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)

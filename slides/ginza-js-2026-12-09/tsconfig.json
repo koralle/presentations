@@ -5,5 +5,11 @@
     "jsxImportSource": "react",
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "preview", "vite.config.ts"]
+  "include": [
+    "src",
+    "preview",
+    "styled-system",
+    "panda.config.ts",
+    "vite.config.ts"
+  ]
 }

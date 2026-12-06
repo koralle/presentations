@@ -16,6 +16,7 @@ const config: KnipConfig = {
     // `"pdf": "deck-pdf src/pdf.tsx"` のエントリは knip が追えない（deck-pdf は
     // 未知の bin）。PDF の入口として明示する。
     "slides/react-tokyo-2026-11-20": { entry: ["src/pdf.tsx"] },
+    "slides/ginza-js-2026-12-09": { entry: ["src/pdf.tsx"] },
   },
   rules: {
     exports: "warn",

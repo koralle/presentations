@@ -8,21 +8,25 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "pdf": "tsx src/pdf.tsx",
+    "codegen": "panda codegen",
+    "pdf": "panda cssgen --outfile dist/panda.css && deck-pdf src/pdf.tsx",
+    "prepare": "panda codegen",
     "preview": "vite",
-    "typecheck": "tsrs"
+    "typecheck": "panda codegen && tsrs"
   },
   "devDependencies": {
     "@koralle/deck": "workspace:*",
     "@koralle/forge": "workspace:*",
     "@koralle/preview": "workspace:*",
+    "@pandacss/dev": "catalog:css",
+    "@pandacss/preset-base": "catalog:css",
+    "@pandacss/preset-panda": "catalog:css",
     "@types/node": "catalog:typescript",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "tsrs": "catalog:typescript",
-    "tsx": "catalog:tooling",
     "vite": "catalog:tooling"
   }
 }
