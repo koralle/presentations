@@ -31,6 +31,10 @@ const pdf = await renderDeck({
       src: "/vite-environments.png",
       data: async () => await readFile("preview/vite-environments.png"),
     },
+    {
+      src: "/takumi.png",
+      data: async () => await readFile("preview/takumi.png"),
+    },
   ],
 });
 

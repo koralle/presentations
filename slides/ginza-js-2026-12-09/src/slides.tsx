@@ -15,16 +15,9 @@ import { css } from "../styled-system/css";
 // 出力を `pdf.tsx` が `renderDeck` に渡している）。
 // 色は `SLIDE_THEME.muted`（#5f6470）と同じ値。
 const styles = {
+  // 補足・出典・日付。地の文（24px）より一段小さい。
   muted: css({ color: "#5f6470", fontSize: "20px", margin: "0" }),
-  heading: css({ fontSize: "44px", margin: "0" }),
   lead: css({ color: "#5f6470", fontSize: "28px", margin: "0" }),
-  list: css({
-    fontSize: "28px",
-    lineHeight: "1.6",
-    margin: "0",
-    paddingLeft: "40px",
-  }),
-  body: css({ fontSize: "28px", margin: "0" }),
   title: css({ fontSize: "64px", margin: "0" }),
 
   // 自己紹介。アバターと箇条書きを左右に置く。
@@ -54,15 +47,16 @@ const styles = {
     flexDirection: "column",
     fontSize: "24px",
     gap: "18px",
+    lineHeight: "1.7",
     listStyle: "none",
     margin: "0",
     padding: "0",
   }),
+  // 行間はリスト側が持つ（`bullet` に書くと `sectionList` の指定を打ち消す）。
   bullet: css({
     alignItems: "flex-start",
     display: "flex",
     gap: "0.55em",
-    lineHeight: "1.55",
   }),
   // `::marker` の縦位置がブラウザと takumi で揃わないので自前で描く。
   dot: css({
@@ -75,13 +69,24 @@ const styles = {
   }),
 
   // 「何が足りないのか？」の 2 段組み。見出しとリストの間隔を広げる。
-  sections: css({ display: "flex", flexDirection: "column", gap: "40px" }),
+  // ブロック間(40px)は h3 と箇条書きの間(16px)より広く取る。h2 と最初の h3 の間だけは
+  // `ContentLayout` の 24px なので、そこに足して上下の間隔の大小を付け直す。
+  sections: css({
+    display: "flex",
+    flexDirection: "column",
+    gap: "40px",
+    marginTop: "12px",
+  }),
   section: css({ display: "flex", flexDirection: "column", gap: "16px" }),
-  sectionHeading: css({ fontSize: "28px", fontWeight: "700", margin: "0" }),
+  // 見出しは 2 段だけ。h2(32px) の下に来る小見出しは地の文と同じ 24px の太字にする
+  // （28px だと h2 と近すぎて、どちらが上の階層か読めなくなる）。
+  sectionHeading: css({ fontSize: "24px", fontWeight: "700", margin: "0" }),
+  // 箇条書きは地の文と同じ 24px。行間と項目間だけ広げて読みやすくする。
   sectionList: css({
     display: "flex",
     flexDirection: "column",
-    gap: "14px",
+    fontSize: "24px",
+    gap: "16px",
     lineHeight: "1.7",
     listStyle: "none",
     margin: "0",
@@ -89,8 +94,26 @@ const styles = {
   }),
 
   // 「Environment APIってなんだっけ」の本文と図。
-  conceptBody: css({ display: "flex", flexDirection: "column", gap: "48px" }),
+  conceptBody: css({ display: "flex", flexDirection: "column", gap: "20px" }),
+
+  // 図は 3:1。地の文を 24px にした分だけ縮めないと 1 枚に収まらない。
   conceptImage: css({
+    display: "block",
+    height: "265px",
+    margin: "0 auto",
+    width: "auto",
+  }),
+  // Takumi の図も 3:1。高さから幅(1020px)が決まり、本文の下の余白を埋める。
+  // 内容領域は残り高さいっぱい(624 - 見出し 32 - 行間 24 = 568px)なので、
+  // 箇条書き(約 155px)を上に置いても下が空く。縦中央に寄せる。
+  takumiBody: css({
+    display: "flex",
+    flexDirection: "column",
+    gap: "32px",
+    height: "100%",
+    justifyContent: "center",
+  }),
+  takumiImage: css({
     display: "block",
     height: "340px",
     margin: "0 auto",
@@ -187,13 +210,13 @@ export const slides = [
 
   <Slide>
     <ContentLayout heading={<>注意事項</>}>
-      <ul>
+      <ul className={styles.sectionList}>
         <BulletItem>
           今日は私がReact
           (JSX)でスライドを作れるようにした仕組みについて話します。
         </BulletItem>
         <BulletItem>
-          安定版がリリースされてないツールや実験的なAPIを使用しています。
+          安定版がリリースされてないツールや実験的なAPIを一部使用しています。
           <br />
           そのため、アイデアをパクってもらう分には全然構いませんが私は責任を取れません。
         </BulletItem>
@@ -217,23 +240,54 @@ export const slides = [
       を使えば、JSXからPDFが生成できる
     </CenterLayout>
   </Slide>,
-  <Slide key="what-is-takumi-pdf">
-    <ContentLayout heading={<>takumi-pdf</>}>
-      <p></p>
 
-      <Code title="slide.tsx" lang="tsx">
+  <Slide key="pipeline">
+    <ContentLayout heading={<>Takumi</>}>
+      <div className={styles.takumiBody}>
+        <ul className={styles.sectionList}>
+          <BulletItem>
+            <a href="https://takumi.kane.tw/" target="_blank">
+              Takumi
+            </a>
+            は、JSX/HTML/CSSから画像やPDFを作るためのRust製エンジン
+          </BulletItem>
+          <BulletItem>
+            takumi-pdfはこのTakumiを使ってPDFに変換するためのライブラリ（まだ0.x系）
+          </BulletItem>
+          <BulletItem>
+            <strong>
+              takumi-pdfはWASMで動く。そのためヘッドレスブラウザ要らずで速い（嬉しい！）
+            </strong>
+          </BulletItem>
+        </ul>
+        <img
+          src="/takumi.png"
+          alt="JSX・HTML・CSS を Takumi (Rust engine) が受け取り、takumi-js (Image)・takumi-pdf (PDF)・takumi-paint (Paint tree) を出力する図"
+          className={styles.takumiImage}
+        />
+      </div>
+    </ContentLayout>
+  </Slide>,
+
+  <Slide key="what-is-takumi-pdf">
+    <ContentLayout heading={<>takumi-pdfでペライチのスライドを作るコード例</>}>
+      <Code title="slide.tsx" lang="tsx" fontSize={19}>
         {`
           import { render } from "takumi-pdf";
+          import { googleFonts } from "@takumi-rs/helpers";
           import { writeFile } from "node:fs/promises";
 
           const pdf = await render(
             <main>
-              <h1>Invoice 1042</h1>
-              <p>Total: $1,290</p>
+              <h1>React でスライドを作ろう</h1>
             </main>,
+            {
+              size: { width: 1280, height: 720 },
+              fonts: await googleFonts([{ name: "LINE Seed JP", weight: [400, 700] }]),
+            },
           );
 
-          await writeFile("invoice.pdf", pdf);
+          await writeFile("slide.pdf", pdf);
         `}
       </Code>
     </ContentLayout>
@@ -285,8 +339,8 @@ export const slides = [
               変換したJSXをPDFにする処理をNode.js上で実行できる形にできても、実際に実行はできない。
             </BulletItem>
             <BulletItem>
-              平たく言えば「コンパイルしたプログラムを実際に実行するステップ」が足りない（
-              <code>vite slide.tsx</code>ができない）。
+              平たく言えば「コンパイルしたプログラムを実際に実行するステップ」が足りない
+              <br />（<code>vite slide.tsx</code>ができない）。
             </BulletItem>
           </ul>
         </section>
@@ -299,7 +353,9 @@ export const slides = [
   </Slide>,
 
   <Slide>
-    <CenterLayout>ModuleRunner API</CenterLayout>
+    <CenterLayout>
+      <strong>ModuleRunner API</strong>
+    </CenterLayout>
   </Slide>,
 
   <Slide key="what_is_environment-api_1">
@@ -308,13 +364,19 @@ export const slides = [
         <ul className={styles.sectionList}>
           <BulletItem>
             本番の実行環境（ブラウザ / Node / Edge
-            /…）ごとにコードの扱いを分け、それらのコードを手元の開発環境で再現する仕組み
+            /…）ごとにコードの扱いを分け、
+            <br />
+            それらのコードを手元の開発環境で再現する仕組み
           </BulletItem>
           <BulletItem>
-            全く同じファイルでも、実行環境ごとに別々のモジュールとして変換し、管理する
+            全く同じファイルを実行環境ごとに別々のモジュールとして変換し管理できる
           </BulletItem>
           <BulletItem>アプリケーション開発者は直接触る機会が少ない</BulletItem>
-          <BulletItem>「Environment API」というAPIの実体があるわけではなく、仕組みの総称</BulletItem>
+          <BulletItem>
+            <strong>
+              「Environment API」というAPIの実体があるわけではなく、仕組みの総称
+            </strong>
+          </BulletItem>
         </ul>
         <img
           src="/environment-api.png"
@@ -337,14 +399,12 @@ export const slides = [
         <ul className={styles.sectionList}>
           <BulletItem>先述の仕組みの実行役</BulletItem>
           <BulletItem>
-            変換済みコードを Vite サーバーから受け取って、<br />その場で評価・実行する
+            変換済みコードを Vite サーバーから受け取り、その場で評価・実行する
           </BulletItem>
           <BulletItem>
-            ファイルが変わったら、影響を受けるモジュールを無効化して再実行する役割も担う
+            ファイルが変わったら影響を受けるモジュールを無効化して再実行する役割（<strong>HMR</strong>）も担う
           </BulletItem>
-          <BulletItem>
-            実行環境ごとに別々のRunnerが立つ
-          </BulletItem>
+          <BulletItem>実行環境ごとに別々のRunnerが立つ</BulletItem>
         </ul>
         <p className={styles.muted}>
           出典:{" "}
@@ -358,7 +418,7 @@ export const slides = [
 
   <Slide>
     <ContentLayout heading={<>最終的なスライド生成プロセス</>}>
-      <ul>
+      <ul className={styles.sectionList}>
         <BulletItem>React (JSX) でスライドを書く</BulletItem>
       </ul>
     </ContentLayout>
