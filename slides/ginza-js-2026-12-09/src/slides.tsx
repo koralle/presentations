@@ -139,7 +139,7 @@ const BulletItem = ({ children }: { children: ReactNode }) => (
 
 export const slides = [
   <Slide key="cover" align="start">
-    <h1 className={styles.title}>Ginza.js 2026-12-09</h1>
+    <h1 className={styles.title}>React（JSX）でスライドを作る呪法</h1>
     <p className={styles.lead}>タイトル未定</p>
     <p className={styles.muted}>2026-12-09</p>
   </Slide>,
@@ -212,8 +212,13 @@ export const slides = [
     <ContentLayout heading={<>注意事項</>}>
       <ul className={styles.sectionList}>
         <BulletItem>
-          今日は私がReact
-          (JSX)でスライドを作れるようにした仕組みについて話します。
+          今日は私がReact(JSX)でPDF形式のスライドを作れるようにした仕組みについて話します。
+        </BulletItem>
+        <BulletItem>
+          原理上はReactじゃなくてもいいです。SolidやPreactなどJSXが使えればOK
+        </BulletItem>
+        <BulletItem>
+          今日紹介する方法ではPPTX形式のスライドを作れません。
         </BulletItem>
         <BulletItem>
           安定版がリリースされてないツールや実験的なAPIを一部使用しています。
@@ -229,7 +234,10 @@ export const slides = [
   </Slide>,
 
   <Slide key="pipeline">
-    <CenterLayout>でも自分は React (JSX) でスライドを作りたい</CenterLayout>
+    <CenterLayout>
+      でも自分は React (JSX) でスライドを作りたい。<br />
+      DocswellやSpeakerDckなどにアップロードするからPDF形式でいい。
+    </CenterLayout>
   </Slide>,
 
   <Slide key="pipeline">
@@ -295,12 +303,76 @@ export const slides = [
 
   <Slide>
     <CenterLayout>
-      あとは <code>tsx slide.tsx</code> を実行するだけでJSXからPDFが作れる
+      あとは <code>tsx slide.tsx</code> を実行するだけでJSXからPDFが作れる<br />
+      でも自分のケースでは tsx だと一つ課題があった
     </CenterLayout>
   </Slide>,
 
   <Slide>
-    <CenterLayout>でも自分のケースでは tsx だと一つ課題があった</CenterLayout>
+    <ContentLayout heading={<>前提：発表資料をまとめるリポジトリの構成</>}>
+      <div className={styles.conceptBody}>
+        <ul className={styles.sectionList}>
+          <BulletItem>
+            資料の一つ一つは @koralle/deck を <code>workspace:*</code> で参照している。
+          </BulletItem>
+          <BulletItem>
+            @koralle/deckのexportsはビルド成果物ではなく、 生の <code>./src/index.tsx</code> を直接指している。
+          </BulletItem>
+        </ul>
+
+        <Code title="構成" fontSize={24}>
+          {`
+            presentations/
+            ├─ slides/                         # 発表ごとに1パッケージ
+            │   ├─ ginza-js-2026-12-09/        # 今回の資料
+            │   │    src/*.tsx
+            │   └─ react-tokyo-2026-11-20/
+            └─ packages/                       # 共有パッケージ
+                ├─ deck/     @koralle/deck     # スライドの共通UI
+                └─ preview/  @koralle/preview  # スライドのライブプレビュー
+          `}
+        </Code>
+      </div>
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <ContentLayout heading={<>なぜtsxだとダメなのか？</>}>
+      <div className={styles.conceptBody}>
+        <Code title="実行の流れ" fontSize={18}>
+          {`
+            tsx src/pdf.tsx
+              └─ 読む tsconfig は slides 側の1枚だけ
+                   jsx: react-jsx / include: src, preview, ...
+              └─ import @koralle/deck
+                   └─ packages/deck/src/index.tsx  ← include の外
+          `}
+        </Code>
+
+        <ul className={styles.sectionList}>
+          <BulletItem>
+            <strong>tsxはtsconfig.jsonを1つしか読まない</strong>
+          </BulletItem>
+          <BulletItem>
+            <code>include</code> の外にある共通UIの <code>.tsx</code> には、
+            <code>jsx: react-jsx</code> の設定が届かない。
+          </BulletItem>
+          <BulletItem>
+            そのため classic 変換（<code>React.createElement</code>）に落ちる。
+          </BulletItem>
+          <BulletItem>
+            deck 側は <code>react-jsx</code> 前提で <code>React</code> を import していないので、
+            <strong><code>React is not defined</code> で落ちる。</strong>
+          </BulletItem>
+        </ul>
+      </div>
+    </ContentLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>
+      プレビューする仕組みを作っていて、そこでViteを使ってる。<br />だから生の.tsxファイルを思考停止でそのまま公開していた...
+    </CenterLayout>
   </Slide>,
 
   <Slide>
@@ -309,14 +381,17 @@ export const slides = [
 
   <Slide>
     <CenterLayout>
-      tsxがJSXをNode.js上で実行できる形に変換できるなら、
+      tsxが<code>.tsx</code>ファイルををNode.js上で実行できる形に変換できるなら、
       <br />
       Viteでも同じことができるのでは？
     </CenterLayout>
   </Slide>,
 
   <Slide>
-    <CenterLayout>でもただViteで変換するだけでは足りない。</CenterLayout>
+    <CenterLayout>
+      結論できる。<br />
+      でもただViteで変換するだけでは足りない。
+    </CenterLayout>
   </Slide>,
 
   <Slide>
