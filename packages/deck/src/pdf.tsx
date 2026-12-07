@@ -52,14 +52,14 @@ const FULL_RANGE: [number, number][] = [[0, 0x10_ff_ff]];
  * 明示的に当てる。プレビュー側は同じ指定が `fonts.css` にある。
  *
  * `@layer base` に入れるのは、レイヤー無しの指定がレイヤー付きの指定に必ず勝つため。
- * Panda のユーティリティは `@layer utilities` にあり、ここを外すと `p` の 18px が
- * スライドの `css({ fontSize })` を上書きして PDF だけ縮む。この指定自体は
- * takumi の UA より後に来るので 18px はそのまま効く。
+ * Panda のユーティリティは `@layer utilities` にあり、ここを外すと `p` の 20px が
+ * スライドの `css({ fontSize })` を上書きして PDF だけ大きくなる。この指定自体は
+ * takumi の UA(18px)より後に来るので 20px はそのまま効く。
  */
 const BASE_CSS = `
 @layer base {
   pre, code, kbd, samp { font-family: ${CODE_FONT_FAMILY}; }
-  p { font-size: 18px; }
+  p { font-size: 20px; }
   a {
     color: ${SLIDE_THEME.link};
     text-decoration: underline;

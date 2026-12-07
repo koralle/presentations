@@ -42,7 +42,7 @@
 
 /* 本文の <p>。PDF は `pdf.ts` が同じ指定を takumi に渡す。 */
 p {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 /*
