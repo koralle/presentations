@@ -5,6 +5,7 @@ import {
   ImageRightLayout,
   Slide,
 } from "@koralle/deck";
+import type { ReactNode } from "react";
 
 import { css } from "../styled-system/css";
 
@@ -72,7 +73,46 @@ const styles = {
     marginTop: "0.58em",
     width: "0.35em",
   }),
+
+  // 「何が足りないのか？」の 2 段組み。見出しとリストの間隔を広げる。
+  sections: css({ display: "flex", flexDirection: "column", gap: "40px" }),
+  section: css({ display: "flex", flexDirection: "column", gap: "16px" }),
+  sectionHeading: css({ fontSize: "28px", fontWeight: "700", margin: "0" }),
+  sectionList: css({
+    display: "flex",
+    flexDirection: "column",
+    gap: "14px",
+    lineHeight: "1.7",
+    listStyle: "none",
+    margin: "0",
+    padding: "0",
+  }),
+
+  // 「Environment APIってなんだっけ」の本文と図。
+  conceptBody: css({ display: "flex", flexDirection: "column", gap: "48px" }),
+  conceptImage: css({
+    display: "block",
+    height: "340px",
+    margin: "0 auto",
+    width: "auto",
+  }),
+
+  // 本文と出典を左右に分けず、左カラムの上下端いっぱいに置く。
+  splitBody: css({
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
+    justifyContent: "space-between",
+  }),
 };
+
+// リストの黒丸。`list-style` のマーカーは takumi が描かないので自前で置く。
+const BulletItem = ({ children }: { children: ReactNode }) => (
+  <li className={styles.bullet}>
+    <span aria-hidden className={styles.dot} />
+    <span>{children}</span>
+  </li>
+);
 
 export const slides = [
   <Slide key="cover" align="start">
@@ -145,6 +185,22 @@ export const slides = [
     </ContentLayout>
   </Slide>,
 
+  <Slide>
+    <ContentLayout heading={<>注意事項</>}>
+      <ul>
+        <BulletItem>
+          今日は私がReact
+          (JSX)でスライドを作れるようにした仕組みについて話します。
+        </BulletItem>
+        <BulletItem>
+          安定版がリリースされてないツールや実験的なAPIを使用しています。
+          <br />
+          そのため、アイデアをパクってもらう分には全然構いませんが私は責任を取れません。
+        </BulletItem>
+      </ul>
+    </ContentLayout>
+  </Slide>,
+
   <Slide key="pipeline">
     <CenterLayout>Slidev って便利ですよね。</CenterLayout>
   </Slide>,
@@ -165,7 +221,7 @@ export const slides = [
     <ContentLayout heading={<>takumi-pdf</>}>
       <p></p>
 
-      <Code title="invoice.tsx" lang="tsx">
+      <Code title="slide.tsx" lang="tsx">
         {`
           import { render } from "takumi-pdf";
           import { writeFile } from "node:fs/promises";
@@ -185,132 +241,142 @@ export const slides = [
 
   <Slide>
     <CenterLayout>
-      あとは <code>tsx invoice.tsx</code> を実行するだけでJSXからPDFが作れる
+      あとは <code>tsx slide.tsx</code> を実行するだけでJSXからPDFが作れる
     </CenterLayout>
   </Slide>,
 
   <Slide>
-    <CenterLayout>
-      でも自分のケースでは tsx だと一つ課題があった
-    </CenterLayout>
+    <CenterLayout>でも自分のケースでは tsx だと一つ課題があった</CenterLayout>
+  </Slide>,
+
+  <Slide>
+    <CenterLayout>あることに気付く</CenterLayout>
   </Slide>,
 
   <Slide>
     <CenterLayout>
-      あることに気付く
-    </CenterLayout>
-  </Slide>,
-
-  <Slide>
-    <CenterLayout>
-      tsxがJSXをNode.js上で実行できる形に変換できるなら、<br />
+      tsxがJSXをNode.js上で実行できる形に変換できるなら、
+      <br />
       Viteでも同じことができるのでは？
     </CenterLayout>
   </Slide>,
 
   <Slide>
-    <CenterLayout>
-      でもただViteで変換するだけでは足りない。
-    </CenterLayout>
+    <CenterLayout>でもただViteで変換するだけでは足りない。</CenterLayout>
   </Slide>,
 
   <Slide>
     <ContentLayout heading={<>何が足りないのか？</>}>
-      <section>
-        <h3>
-          tsxの場合
-        </h3>
-        <ul>
-          <li>
-            JSXをNode.jsが解釈できる形に変換した上でそのまま実行できる。
-          </li>
-        </ul>
-      </section>
+      <div className={styles.sections}>
+        <section className={styles.section}>
+          <h3 className={styles.sectionHeading}>tsxの場合</h3>
+          <ul className={styles.sectionList}>
+            <BulletItem>
+              JSXをNode.jsが解釈できる形に変換した上でそのまま実行できる。
+            </BulletItem>
+          </ul>
+        </section>
 
-      <section>
-        <h3>
-          Viteの場合
-        </h3>
-        <ul>
-          <li>
-            そのままだと「変換する」だけで終わり。
-          </li>
-          <li>
-            変換したJSXをPDFにする処理をNode.js上で実行できる形にできても、実際に実行はできない。
-          </li>
-          <li>
-            平たく言えば「コンパイルしたプログラムを実際に実行するステップ」が足りない。
-          </li>
-        </ul>
-      </section>
+        <section className={styles.section}>
+          <h3 className={styles.sectionHeading}>Viteの場合</h3>
+          <ul className={styles.sectionList}>
+            <BulletItem>そのままだと「変換する」だけで終わり。</BulletItem>
+            <BulletItem>
+              変換したJSXをPDFにする処理をNode.js上で実行できる形にできても、実際に実行はできない。
+            </BulletItem>
+            <BulletItem>
+              平たく言えば「コンパイルしたプログラムを実際に実行するステップ」が足りない（
+              <code>vite slide.tsx</code>ができない）。
+            </BulletItem>
+          </ul>
+        </section>
+      </div>
     </ContentLayout>
   </Slide>,
 
   <Slide>
-    <CenterLayout>
-      この課題をクリアできるViteの機能があります
-    </CenterLayout>
+    <CenterLayout>Viteのある機能を使ってこの課題を突破します</CenterLayout>
   </Slide>,
 
   <Slide>
-    <CenterLayout>
-      ModuleRunner API (Environment APIの一種)
-    </CenterLayout>
+    <CenterLayout>ModuleRunner API</CenterLayout>
   </Slide>,
 
-  <Slide>
-    <ContentLayout heading={<>Environment APIってなんだっけ</>}>
-
+  <Slide key="what_is_environment-api_1">
+    <ContentLayout heading={<>前提：Environment APIって何</>}>
+      <div className={styles.conceptBody}>
+        <ul className={styles.sectionList}>
+          <BulletItem>
+            本番の実行環境（ブラウザ / Node / Edge
+            /…）ごとにコードの扱いを分け、それらのコードを手元の開発環境で再現する仕組み
+          </BulletItem>
+          <BulletItem>
+            全く同じファイルでも、実行環境ごとに別々のモジュールとして変換し、管理する
+          </BulletItem>
+          <BulletItem>アプリケーション開発者は直接触る機会が少ない</BulletItem>
+          <BulletItem>「Environment API」というAPIの実体があるわけではなく、仕組みの総称</BulletItem>
+        </ul>
+        <img
+          src="/environment-api.png"
+          alt="同じソースファイルを Vite Dev Server が環境ごとに変換し、実行環境へ渡す図"
+          className={styles.conceptImage}
+        />
+      </div>
     </ContentLayout>
   </Slide>,
 
   // 図は https://ja.vite.dev/guide/api-environment の SVG を PNG にしたもの。
   // takumi は SVG 内の <text> を描かない(実測: 図のラベルが消える)ので PNG を使う。
-  <Slide key="what_is_environment-api_1" padding={0}>
+  <Slide key="what_is_environment-api_2" padding={0}>
     <ImageRightLayout
       heading={<>ModuleRunner API</>}
       src="/vite-environments.png"
       alt="Vite の Environment API の関係図"
     >
-      <p className={styles.muted}>
-        出典:{" "}
-        <a
-          href="https://ja.vite.dev/guide/api-environment"
-          target="_blank"
-        >
-          Vite 公式ドキュメント「Environment API」
-        </a>
-      </p>
+      <div className={styles.splitBody}>
+        <ul className={styles.sectionList}>
+          <BulletItem>先述の仕組みの実行役</BulletItem>
+          <BulletItem>
+            変換済みコードを Vite サーバーから受け取って、<br />その場で評価・実行する
+          </BulletItem>
+          <BulletItem>
+            ファイルが変わったら、影響を受けるモジュールを無効化して再実行する役割も担う
+          </BulletItem>
+          <BulletItem>
+            実行環境ごとに別々のRunnerが立つ
+          </BulletItem>
+        </ul>
+        <p className={styles.muted}>
+          出典:{" "}
+          <a href="https://ja.vite.dev/guide/api-environment" target="_blank">
+            Vite 公式ドキュメント「Environment API」
+          </a>
+        </p>
+      </div>
     </ImageRightLayout>
   </Slide>,
 
   <Slide>
     <ContentLayout heading={<>最終的なスライド生成プロセス</>}>
-
+      <ul>
+        <BulletItem>React (JSX) でスライドを書く</BulletItem>
+      </ul>
     </ContentLayout>
   </Slide>,
 
   <Slide>
-    <ContentLayout heading={<>コード例</>}>
-
-    </ContentLayout>
+    <ContentLayout heading={<>コード例</>}></ContentLayout>
   </Slide>,
 
   <Slide>
-    <ContentLayout heading={<>コード例</>}>
-
-    </ContentLayout>
+    <ContentLayout heading={<>コード例</>}></ContentLayout>
   </Slide>,
 
   <Slide>
-    <ContentLayout heading={<>副産物</>}>
-
-    </ContentLayout>
+    <ContentLayout heading={<>副産物</>}></ContentLayout>
   </Slide>,
 
   <Slide>
-    <CenterLayout>
-      ありがとうございました
-    </CenterLayout>
+    <CenterLayout>ありがとうございました</CenterLayout>
   </Slide>,
 ];
