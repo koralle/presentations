@@ -17,8 +17,36 @@ import { css } from "../styled-system/css";
 const styles = {
   // 補足・出典・日付。地の文（24px）より一段小さい。
   muted: css({ color: "#5f6470", fontSize: "20px", margin: "0" }),
-  lead: css({ color: "#5f6470", fontSize: "28px", margin: "0" }),
-  title: css({ fontSize: "64px", margin: "0" }),
+  title: css({ fontSize: "48px", fontWeight: "700", lineHeight: "1.4", margin: "0" }),
+
+  // 表紙。react-tokyo の表紙と同じ組み方（色付きの催し名・バー・48px の題・日付と名前）。
+  cover: css({
+    alignItems: "center",
+    display: "flex",
+    flexDirection: "column",
+    gap: "24px",
+  }),
+  // 色は `SLIDE_THEME.link`（#0969da）と同じ値。
+  coverEvent: css({
+    color: "#0969da",
+    fontSize: "22px",
+    fontWeight: "700",
+    margin: "0",
+  }),
+  coverBar: css({
+    background: "#0969da",
+    borderRadius: "2px",
+    height: "4px",
+    width: "64px",
+  }),
+  coverMeta: css({
+    alignItems: "center",
+    color: "#5f6470",
+    display: "flex",
+    fontSize: "22px",
+    gap: "16px",
+    margin: "0",
+  }),
 
   // 自己紹介。アバターと箇条書きを左右に置く。
   intro: css({
@@ -138,10 +166,19 @@ const BulletItem = ({ children }: { children: ReactNode }) => (
 );
 
 export const slides = [
-  <Slide key="cover" align="start">
-    <h1 className={styles.title}>React（JSX）でスライドを作る呪法</h1>
-    <p className={styles.lead}>タイトル未定</p>
-    <p className={styles.muted}>2026-12-09</p>
+  <Slide key="cover">
+    <CenterLayout>
+      <div className={styles.cover}>
+        <p className={styles.coverEvent}>Ginza.js #13</p>
+        <div className={styles.coverBar} />
+        <h1 className={styles.title}>React（JSX）でスライドを作る呪法</h1>
+        <p className={styles.coverMeta}>
+          <span>2026-12-09</span>
+          <span aria-hidden>·</span>
+          <span>koralle</span>
+        </p>
+      </div>
+    </CenterLayout>
   </Slide>,
 
   <Slide key="self-introduction">
