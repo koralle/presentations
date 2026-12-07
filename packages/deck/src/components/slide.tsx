@@ -42,7 +42,7 @@ export const Slide = ({
       backgroundColor: background,
       color,
       fontFamily: DEFAULT_FONT_FAMILY,
-      fontSize: 20,
+      fontSize: 24,
     }}
   >
     {children}

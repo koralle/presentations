@@ -40,9 +40,15 @@
   font-family: "UDEV Gothic", monospace;
 }
 
-/* 本文の <p>。PDF は `pdf.ts` が同じ指定を takumi に渡す。 */
-p {
-  font-size: 20px;
+/*
+ * 本文の <p> の既定サイズ。PDF は `pdf.ts` が同じ指定を takumi に渡す。
+ *
+ * `[class]` を除けるのは、kiso.css より優先させるためにレイヤー無しで書く必要が
+ * あるため。素の `p` にすると Panda の `css({ fontSize })`（@layer utilities）にも
+ * 勝ってしまい、プレビューだけ文字サイズが変わる。
+ */
+p:not([class]) {
+  font-size: 24px;
 }
 
 /*
