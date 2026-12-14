@@ -2,12 +2,15 @@ import {
   CenterLayout,
   Code,
   ContentLayout,
+  DeckFooter,
   ImageRightLayout,
   Slide,
 } from "@koralle/deck";
+import type { SlideProps } from "@koralle/deck";
 import type { ReactNode } from "react";
 
 import { css } from "../styled-system/css";
+import { deck } from "./index";
 
 // 仮のスライド。発表内容に差し替える。
 // 1要素 = 1ページ。`Slide` を並べるだけで改ページされる。
@@ -17,7 +20,12 @@ import { css } from "../styled-system/css";
 const styles = {
   // 補足・出典・日付。地の文（24px）より一段小さい。
   muted: css({ color: "#5f6470", fontSize: "20px", margin: "0" }),
-  title: css({ fontSize: "48px", fontWeight: "700", lineHeight: "1.4", margin: "0" }),
+  title: css({
+    fontSize: "48px",
+    fontWeight: "700",
+    lineHeight: "1.4",
+    margin: "0",
+  }),
 
   // 表紙。react-tokyo の表紙と同じ組み方（色付きの催し名・バー・48px の題・日付と名前）。
   cover: css({
@@ -149,13 +157,111 @@ const styles = {
   }),
 
   // 本文と出典を左右に分けず、左カラムの上下端いっぱいに置く。
+  // このページだけフッターが下端に重なるので、その分だけ下を空ける。
   splitBody: css({
+    boxSizing: "border-box",
     display: "flex",
     flexDirection: "column",
     height: "100%",
     justifyContent: "space-between",
+    paddingBottom: "32px",
+  }),
+
+  // 「最終的なスライド生成プロセス」。番号・工程名・右の補足を横一列に揃え、
+  // 工程の間は番号の中心を通る縦線でつなぐ。
+  // 5 段で 355px。内容領域(562px)に対して上下の余白が 103px ずつになるよう縦中央に寄せる。
+  steps: css({
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
+    justifyContent: "center",
+  }),
+  // 行と線の間に `gap` を入れると線が宙に浮いて途切れて見えるので、間隔は線の高さが持つ。
+  step: css({ display: "flex", flexDirection: "column" }),
+  // 補足の頭を工程名の頭に揃えるため、3 列のグリッドで行を作る。
+  // 列間は 28px で統一（番号と工程名、工程名と補足の間隔を揃える）。
+  stepRow: css({
+    alignItems: "center",
+    columnGap: "28px",
+    display: "grid",
+    gridTemplateColumns: "40px 360px 1fr",
+  }),
+  // 番号は工程名より小さく。背景はコード片と同じ `#f6f7f9`。
+  // 塗りだけだと白地に溶けて丸の大きさが揃って見えないので、細い枠で縁を決める
+  // （枠の 1px を高さに含めるため `boxSizing: border-box`。5 つとも 40px になる）。
+  stepNumber: css({
+    background: "#f6f7f9",
+    border: "1px solid #e3e5ea",
+    borderRadius: "999px",
+    boxSizing: "border-box",
+    color: "#5f6470",
+    display: "inline-block",
+    fontSize: "18px",
+    fontWeight: "700",
+    height: "40px",
+    lineHeight: "38px",
+    textAlign: "center",
+    width: "40px",
+  }),
+  // 最後の工程だけ青（`SLIDE_THEME.link`）で締める。枠も同じ太さで揃える。
+  stepNumberLast: css({
+    background: "#0969da",
+    border: "1px solid #0969da",
+    borderRadius: "999px",
+    boxSizing: "border-box",
+    color: "#ffffff",
+    display: "inline-block",
+    fontSize: "18px",
+    fontWeight: "700",
+    height: "40px",
+    lineHeight: "38px",
+    textAlign: "center",
+    width: "40px",
+  }),
+  stepLabel: css({ fontSize: "26px", fontWeight: "700", margin: "0" }),
+  stepLabelLast: css({
+    color: "#0969da",
+    fontSize: "26px",
+    fontWeight: "700",
+    margin: "0",
+  }),
+  stepNote: css({ color: "#5f6470", fontSize: "22px", margin: "0" }),
+  // 丸(40px)の中心に合わせて 19px 下げる。高さはそのまま行間になる。
+  stepLine: css({
+    background: "#e3e5ea",
+    height: "40px",
+    marginLeft: "19px",
+    width: "1px",
   }),
 };
+
+// 「最終的なスライド生成プロセス」の工程。
+const STEPS = [
+  {
+    label: "JSX でスライドを書く",
+    note: (
+      <>
+        スライドは <code>Slide</code> を並べるだけ
+      </>
+    ),
+  },
+  {
+    label: "Vite が変換する",
+    note: "プレビューと同じ変換器を使う",
+  },
+  {
+    label: "ModuleRunner が実行する",
+    note: "変換だけでなく、実行まで担う",
+  },
+  {
+    label: "Takumi がレイアウトする",
+    note: "ヘッドレスブラウザは要らない",
+  },
+  {
+    label: "PDF ができる",
+    note: "1枚 = 1ページでそのまま配れる",
+  },
+] as const;
 
 // リストの黒丸。`list-style` のマーカーは takumi が描かないので自前で置く。
 const BulletItem = ({ children }: { children: ReactNode }) => (
@@ -163,6 +269,16 @@ const BulletItem = ({ children }: { children: ReactNode }) => (
     <span aria-hidden className={styles.dot} />
     <span>{children}</span>
   </li>
+);
+
+/**
+ * フッター付きの 1 ページ。`Slide` の下端に重ねるだけなので、本文の組み方は変わらない。
+ * 表紙だけは `Slide` を直に使ってフッターを出さない。
+ */
+const Page = ({ children, ...props }: SlideProps) => (
+  <Slide footer={<DeckFooter date={deck.date} event={deck.event} />} {...props}>
+    {children}
+  </Slide>
 );
 
 export const slides = [
@@ -181,7 +297,7 @@ export const slides = [
     </CenterLayout>
   </Slide>,
 
-  <Slide key="self-introduction">
+  <Page key="self-introduction">
     <ContentLayout heading={<>自己紹介</>}>
       <div className={styles.intro}>
         <div className={styles.profile}>
@@ -243,14 +359,15 @@ export const slides = [
         </ul>
       </div>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <ContentLayout heading={<>注意事項</>}>
       <ul className={styles.sectionList}>
         <BulletItem>
           今日は私がReact(JSX)でPDF形式のスライドを作れるようにした仕組みについて話します。
         </BulletItem>
+        <BulletItem>このスライドも今日紹介する方法で作っています。</BulletItem>
         <BulletItem>
           原理上はReactじゃなくてもいいです。SolidやPreactなどJSXが使えればOK
         </BulletItem>
@@ -264,29 +381,30 @@ export const slides = [
         </BulletItem>
       </ul>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide key="pipeline">
+  <Page key="pipeline">
     <CenterLayout>Slidev って便利ですよね。</CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide key="pipeline">
+  <Page key="pipeline">
     <CenterLayout>
-      でも自分は React (JSX) でスライドを作りたい。<br />
-      DocswellやSpeakerDckなどにアップロードするからPDF形式でいい。
+      でも自分は React (JSX) でスライドを作りたい。
+      <br />
+      DocswellやSpeakerDeckなどにアップロードするからPDF形式でいい。
     </CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide key="pipeline">
+  <Page key="pipeline">
     <CenterLayout>
       <a href="https://takumi.kane.tw/docs/pdf" target="_blank">
         takumi-pdf
       </a>{" "}
       を使えば、JSXからPDFが生成できる
     </CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide key="pipeline">
+  <Page key="pipeline">
     <ContentLayout heading={<>Takumi</>}>
       <div className={styles.takumiBody}>
         <ul className={styles.sectionList}>
@@ -312,9 +430,9 @@ export const slides = [
         />
       </div>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide key="what-is-takumi-pdf">
+  <Page key="what-is-takumi-pdf">
     <ContentLayout heading={<>takumi-pdfでペライチのスライドを作るコード例</>}>
       <Code title="slide.tsx" lang="tsx" fontSize={19}>
         {`
@@ -336,24 +454,27 @@ export const slides = [
         `}
       </Code>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <CenterLayout>
-      あとは <code>tsx slide.tsx</code> を実行するだけでJSXからPDFが作れる<br />
+      あとは <code>tsx slide.tsx</code> を実行するだけでJSXからPDFが作れる
+      <br />
       でも自分のケースでは tsx だと一つ課題があった
     </CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <ContentLayout heading={<>前提：発表資料をまとめるリポジトリの構成</>}>
       <div className={styles.conceptBody}>
         <ul className={styles.sectionList}>
           <BulletItem>
-            資料の一つ一つは @koralle/deck を <code>workspace:*</code> で参照している。
+            資料の一つ一つは @koralle/deck を <code>workspace:*</code>{" "}
+            で参照している。
           </BulletItem>
           <BulletItem>
-            @koralle/deckのexportsはビルド成果物ではなく、 生の <code>./src/index.tsx</code> を直接指している。
+            @koralle/deckのexportsはビルド成果物ではなく、 生の{" "}
+            <code>./src/index.tsx</code> を直接指している。
           </BulletItem>
         </ul>
 
@@ -371,9 +492,9 @@ export const slides = [
         </Code>
       </div>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <ContentLayout heading={<>なぜtsxだとダメなのか？</>}>
       <div className={styles.conceptBody}>
         <Code title="実行の流れ" fontSize={18}>
@@ -398,40 +519,46 @@ export const slides = [
             そのため classic 変換（<code>React.createElement</code>）に落ちる。
           </BulletItem>
           <BulletItem>
-            deck 側は <code>react-jsx</code> 前提で <code>React</code> を import していないので、
-            <strong><code>React is not defined</code> で落ちる。</strong>
+            deck 側は <code>react-jsx</code> 前提で <code>React</code> を import
+            していないので、
+            <strong>
+              <code>React is not defined</code> で落ちる。
+            </strong>
           </BulletItem>
         </ul>
       </div>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <CenterLayout>
-      プレビューする仕組みを作っていて、そこでViteを使ってる。<br />だから生の.tsxファイルを思考停止でそのまま公開していた...
+      プレビューする仕組みを作っていて、そこでViteを使ってる。
+      <br />
+      だから生の.tsxファイルを思考停止でそのまま公開していた...
     </CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <CenterLayout>あることに気付く</CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <CenterLayout>
-      tsxが<code>.tsx</code>ファイルををNode.js上で実行できる形に変換できるなら、
+      tsxが<code>.tsx</code>ファイルをNode.js上で実行できる形に変換できるなら、
       <br />
       Viteでも同じことができるのでは？
     </CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <CenterLayout>
-      結論できる。<br />
+      結論できる。
+      <br />
       でもただViteで変換するだけでは足りない。
     </CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <ContentLayout heading={<>何が足りないのか？</>}>
       <div className={styles.sections}>
         <section className={styles.section}>
@@ -458,19 +585,19 @@ export const slides = [
         </section>
       </div>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <CenterLayout>Viteのある機能を使ってこの課題を突破します</CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
+  <Page>
     <CenterLayout>
       <strong>ModuleRunner API</strong>
     </CenterLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide key="what_is_environment-api_1">
+  <Page key="what_is_environment-api_1">
     <ContentLayout heading={<>前提：Environment APIって何</>}>
       <div className={styles.conceptBody}>
         <ul className={styles.sectionList}>
@@ -497,11 +624,21 @@ export const slides = [
         />
       </div>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
   // 図は https://ja.vite.dev/guide/api-environment の SVG を PNG にしたもの。
   // takumi は SVG 内の <text> を描かない(実測: 図のラベルが消える)ので PNG を使う。
-  <Slide key="what_is_environment-api_2" padding={0}>
+  // 図が右半分を占めるページだけフッターを左の白地に収める。全幅にするとページ番号が
+  // 暗い図（白い枠のラベル）に重なって読めなくなる。
+  <Slide
+    key="what_is_environment-api_2"
+    padding={0}
+    footer={
+      <div style={{ width: "50%" }}>
+        <DeckFooter date={deck.date} event={deck.event} />
+      </div>
+    }
+  >
     <ImageRightLayout
       heading={<>ModuleRunner API</>}
       src="/vite-environments.png"
@@ -514,7 +651,8 @@ export const slides = [
             変換済みコードを Vite サーバーから受け取り、その場で評価・実行する
           </BulletItem>
           <BulletItem>
-            ファイルが変わったら影響を受けるモジュールを無効化して再実行する役割（<strong>HMR</strong>）も担う
+            ファイルが変わったら影響を受けるモジュールを無効化して再実行する役割（
+            <strong>HMR</strong>）も担う
           </BulletItem>
           <BulletItem>実行環境ごとに別々のRunnerが立つ</BulletItem>
         </ul>
@@ -528,27 +666,73 @@ export const slides = [
     </ImageRightLayout>
   </Slide>,
 
-  <Slide>
-    <ContentLayout heading={<>最終的なスライド生成プロセス</>}>
-      <ul className={styles.sectionList}>
-        <BulletItem>React (JSX) でスライドを書く</BulletItem>
-      </ul>
+  <Page>
+    <ContentLayout heading={<>コード例：ModuleRunner を最短で動かす</>}>
+      <code>node run.mjs</code>を実行すれば動きます。
+      {/* 2 つの Code はそれぞれ上下に 16px の余白を持つので、ここでは間隔を足さない。 */}
+      <div>
+        <Code title="run.mjs" lang="javascript" fontSize={19}>
+          {`
+            import { createServer } from "vite";
+
+            const server = await createServer({
+              configFile: false,
+              server: { middlewareMode: true },
+            });
+
+            await server.environments.ssr.runner.import("/entry.ts");
+            await server.close();
+          `}
+        </Code>
+
+        <Code title="entry.ts" lang="typescript" fontSize={19}>
+          {`
+            const msg: string = "ModuleRunner で実行された";
+            console.log(msg);
+          `}
+        </Code>
+      </div>
     </ContentLayout>
-  </Slide>,
+  </Page>,
 
-  <Slide>
-    <ContentLayout heading={<>コード例</>}></ContentLayout>
-  </Slide>,
-
-  <Slide>
-    <ContentLayout heading={<>コード例</>}></ContentLayout>
-  </Slide>,
-
-  <Slide>
-    <ContentLayout heading={<>副産物</>}></ContentLayout>
-  </Slide>,
-
-  <Slide>
+  <Page>
+    <ContentLayout heading={<>最終的なスライド生成プロセス</>}>
+      Viteサーバーを立ち上げて先述のModuleRunnerに「takumi-pdfを使ってJSXからPDFを生成する処理」
+      <br />
+      を実行させると、JSXからスライドが生成できるようになります。
+      <div className={styles.steps}>
+        {STEPS.map((step, index) => (
+          <div key={step.label} className={styles.step}>
+            <div className={styles.stepRow}>
+              <span
+                className={
+                  index === STEPS.length - 1
+                    ? styles.stepNumberLast
+                    : styles.stepNumber
+                }
+              >
+                {index + 1}
+              </span>
+              <p
+                className={
+                  index === STEPS.length - 1
+                    ? styles.stepLabelLast
+                    : styles.stepLabel
+                }
+              >
+                {step.label}
+              </p>
+              <p className={styles.stepNote}>{step.note}</p>
+            </div>
+            {index === STEPS.length - 1 ? null : (
+              <span aria-hidden className={styles.stepLine} />
+            )}
+          </div>
+        ))}
+      </div>
+    </ContentLayout>
+  </Page>,
+  <Page>
     <CenterLayout>ありがとうございました</CenterLayout>
-  </Slide>,
+  </Page>,
 ];
