@@ -16,6 +16,11 @@ export interface DeckMeta {
   author?: string;
   /** 発表日(`YYYY-MM-DD`)。PDF のメタデータにだけ使う。 */
   date?: string;
+  /**
+   * 催し名（例: `Ginza.js #13`）。{@link DeckFooter} に渡す想定。
+   * スライド側でフッターを置けば、プレビューにも PDF にも同じものが出る。
+   */
+  event?: string;
 }
 
 export {
@@ -35,10 +40,20 @@ export { Slide } from "./components/slide";
 
 export type { SlideProps } from "./components/slide";
 
-export { CenterLayout, ContentLayout, TitleLayout } from "./components/layout";
+export { DeckFooter } from "./components/footer";
+
+export type { DeckFooterProps } from "./components/footer";
+
+export {
+  CenterLayout,
+  ContentLayout,
+  ImageRightLayout,
+  TitleLayout,
+} from "./components/layout";
 
 export type {
   CenterLayoutProps,
   ContentLayoutProps,
+  ImageRightLayoutProps,
   TitleLayoutProps,
 } from "./components/layout";

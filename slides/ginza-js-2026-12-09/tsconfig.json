@@ -1,0 +1,15 @@
+{
+  "extends": "@koralle/forge/tsconfig/react.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "src",
+    "preview",
+    "styled-system",
+    "panda.config.ts",
+    "vite.config.ts"
+  ]
+}

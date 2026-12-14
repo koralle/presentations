@@ -12,6 +12,12 @@ export interface SlideProps {
   padding?: number;
   /** 中身を縦方向のどこに置くか。 */
   align?: "start" | "center";
+  /**
+   * 下端に重ねるフッター（{@link DeckFooter} など）。
+   * 本文の外に絶対配置するので、`padding` の下余白に収まる高さにすること。
+   * 省略すると何も描かない。
+   */
+  footer?: ReactNode;
 }
 
 /**
@@ -21,6 +27,9 @@ export interface SlideProps {
  * ページの高さを取れず背景が途中で切れ、`720px` のような固定値では余白の分だけ
  * はみ出して空ページが増えるので、この2つは動かさないこと。
  * `boxSizing: border-box` は `padding` を高さに含めるために要る。
+ *
+ * `footer` は絶対配置なのでフレックスに入らず、本文を押しのけない（`position:
+ * relative` はその基準）。
  */
 export const Slide = ({
   children,
@@ -28,6 +37,7 @@ export const Slide = ({
   color = SLIDE_THEME.color,
   padding = 48,
   align = "center",
+  footer,
 }: SlideProps) => (
   <section
     style={{
@@ -42,8 +52,15 @@ export const Slide = ({
       backgroundColor: background,
       color,
       fontFamily: DEFAULT_FONT_FAMILY,
+      fontSize: 24,
+      position: "relative",
     }}
   >
     {children}
+    {footer === undefined ? null : (
+      <div style={{ bottom: 0, left: 0, position: "absolute", width: "100%" }}>
+        {footer}
+      </div>
+    )}
   </section>
 );
